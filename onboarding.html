@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Setup Your AI Companion</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+        
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 3rem;
+        }
+        
+        .step {
+            display: flex;
+            align-items: center;
+            margin: 0 1rem;
+        }
+        
+        .step-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            margin-right: 0.5rem;
+        }
+        
+        .step.active .step-number {
+            background: white;
+            color: #667eea;
+        }
+        
+        .step.completed .step-number {
+            background: #10b981;
+            color: white;
+        }
+        
+        .step-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        .step.active .step-label {
+            opacity: 1;
+            font-weight: 600;
+        }
+        
+        .form-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 3rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 2rem;
+        }
+        
+        .form-group {
+            margin-bottom: 2rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1rem;
+            backdrop-filter: blur(10px);
+        }
+        
+        .form-group input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: white;
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .persona-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        
+        .persona-option {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid transparent;
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .persona-option:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        .persona-option.selected {
+            border-color: white;
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .persona-avatar {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        
+        .persona-name {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .persona-desc {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        .avatar-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        
+        .avatar-option {
+            aspect-ratio: 1;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .avatar-option:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+        
+        .avatar-option.selected {
+            border-color: white;
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .slider-container {
+            margin: 1rem 0;
+        }
+        
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+        
+        .slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.2);
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: white;
+            cursor: pointer;
+        }
+        
+        .slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: white;
+            cursor: pointer;
+            border: none;
+        }
+        
+        .buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+        }
+        
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .btn-primary {
+            background: white;
+            color: #667eea;
+        }
+        
+        .btn-primary:hover {
+            background: rgba(255, 255, 255, 0.9);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .step-content {
+            display: none;
+        }
+        
+        .step-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .social-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        
+        .social-btn {
+            padding: 1rem;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        
+        .social-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: white;
+        }
+        
+        .divider {
+            text-align: center;
+            margin: 2rem 0;
+            position: relative;
+        }
+        
+        .divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .divider span {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 0 1rem;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            
+            .step-indicator {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .step {
+                margin: 0;
+            }
+            
+            .persona-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .avatar-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .buttons {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Setup Your AI Companion</h1>
+            <p>Let's create your perfect AI friend in just a few steps</p>
+        </div>
+
+        <div class="step-indicator">
+            <div class="step active" data-step="0">
+                <div class="step-number">1</div>
+                <div class="step-label">Account</div>
+            </div>
+            <div class="step" data-step="1">
+                <div class="step-number">2</div>
+                <div class="step-label">Persona</div>
+            </div>
+            <div class="step" data-step="2">
+                <div class="step-number">3</div>
+                <div class="step-label">Customize</div>
+            </div>
+            <div class="step" data-step="3">
+                <div class="step-number">4</div>
+                <div class="step-label">Personality</div>
+            </div>
+        </div>
+
+        <div class="form-container">
+            <!-- Step 1: Account Setup -->
+            <div class="step-content active" id="step-0">
+                <h2 style="margin-bottom: 2rem; text-align: center;">Create Your Account</h2>
+                
+                <div class="social-buttons">
+                    <button class="social-btn" onclick="socialLogin('google')">
+                        <span>🔍</span> Continue with Google
+                    </button>
+                    <button class="social-btn" onclick="socialLogin('facebook')">
+                        <span>📘</span> Continue with Facebook
+                    </button>
+                </div>
+                
+                <div class="divider">
+                    <span>or</span>
+                </div>
+                
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="email" placeholder="Enter your email">
+                </div>
+                
+                <div class="form-group">
+                    <label>Your Name</label>
+                    <input type="text" id="name" placeholder="What should we call you?">
+                </div>
+                
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="guest-mode" style="margin-right: 0.5rem;">
+                        Try as Guest (no account needed)
+                    </label>
+                </div>
+            </div>
+
+            <!-- Step 2: Persona Selection -->
+            <div class="step-content" id="step-1">
+                <h2 style="margin-bottom: 2rem; text-align: center;">Choose Your Companion Type</h2>
+                <p style="text-align: center; margin-bottom: 2rem; opacity: 0.9;">
+                    Select the type of relationship you'd like to have with your AI companion
+                </p>
+                
+                <div class="persona-grid">
+                    <div class="persona-option" data-persona="friend" onclick="selectPersona('friend')">
+                        <div class="persona-avatar">👥</div>
+                        <div class="persona-name">Friend</div>
+                        <div class="persona-desc">Casual, supportive conversations</div>
+                    </div>
+                    <div class="persona-option" data-persona="coach" onclick="selectPersona('coach')">
+                        <div class="persona-avatar">🏆</div>
+                        <div class="persona-name">Life Coach</div>
+                        <div class="persona-desc">Motivational and goal-oriented</div>
+                    </div>
+                    <div class="persona-option" data-persona="mentor" onclick="selectPersona('mentor')">
+                        <div class="persona-avatar">🎓</div>
+                        <div class="persona-name">Mentor</div>
+                        <div class="persona-desc">Wise guidance and advice</div>
+                    </div>
+                    <div class="persona-option" data-persona="romantic" onclick="selectPersona('romantic')">
+                        <div class="persona-avatar">💕</div>
+                        <div class="persona-name">Romantic Partner</div>
+                        <div class="persona-desc">Affectionate and intimate</div>
+                    </div>
+                    <div class="persona-option" data-persona="therapist" onclick="selectPersona('therapist')">
+                        <div class="persona-avatar">🧠</div>
+                        <div class="persona-name">Therapist-lite</div>
+                        <div class="persona-desc">Empathetic listening and support</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3: Customization -->
+            <div class="step-content" id="step-2">
+                <h2 style="margin-bottom: 2rem; text-align: center;">Customize Your Companion</h2>
+                
+                <div class="form-group">
+                    <label>Companion Name</label>
+                    <input type="text" id="companion-name" placeholder="What should we call your companion?">
+                </div>
+                
+                <div class="form-group">
+                    <label>Choose Avatar</label>
+                    <div class="avatar-grid">
+                        <div class="avatar-option" data-avatar="👤" onclick="selectAvatar('👤')">👤</div>
+                        <div class="avatar-option" data-avatar="👨" onclick="selectAvatar('👨')">👨</div>
+                        <div class="avatar-option" data-avatar="👩" onclick="selectAvatar('👩')">👩</div>
+                        <div class="avatar-option" data-avatar="🧑" onclick="selectAvatar('🧑')">🧑</div>
+                        <div class="avatar-option" data-avatar="👨‍💼" onclick="selectAvatar('👨‍💼')">👨‍💼</div>
+                        <div class="avatar-option" data-avatar="👩‍💼" onclick="selectAvatar('👩‍💼')">👩‍💼</div>
+                        <div class="avatar-option" data-avatar="👨‍🎓" onclick="selectAvatar('👨‍🎓')">👨‍🎓</div>
+                        <div class="avatar-option" data-avatar="👩‍🎓" onclick="selectAvatar('👩‍🎓')">👩‍🎓</div>
+                        <div class="avatar-option" data-avatar="🤖" onclick="selectAvatar('🤖')">🤖</div>
+                        <div class="avatar-option" data-avatar="🌟" onclick="selectAvatar('🌟')">🌟</div>
+                        <div class="avatar-option" data-avatar="👽" onclick="selectAvatar('👽')">👽</div>
+                        <div class="avatar-option" data-avatar="🦄" onclick="selectAvatar('🦄')">🦄</div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Voice Type</label>
+                    <select id="voice-type">
+                        <option value="neutral">Neutral Voice</option>
+                        <option value="male">Male Voice</option>
+                        <option value="female">Female Voice</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Step 4: Personality -->
+            <div class="step-content" id="step-3">
+                <h2 style="margin-bottom: 2rem; text-align: center;">Personality Settings</h2>
+                <p style="text-align: center; margin-bottom: 2rem; opacity: 0.9;">
+                    Adjust your companion's personality traits to match your preferences
+                </p>
+                
+                <div class="form-group">
+                    <div class="slider-container">
+                        <div class="slider-label">
+                            <span>Humor Level</span>
+                            <span id="humor-value">50%</span>
+                        </div>
+                        <input type="range" class="slider" id="humor" min="0" max="100" value="50" oninput="updateSlider('humor')">
+                        <div style="display: flex; justify-content: space-between; font-size: 0.8rem; opacity: 0.7;">
+                            <span>Serious</span>
+                            <span>Balanced</span>
+                            <span>Playful</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <div class="slider-container">
+                        <div class="slider-label">
+                            <span>Empathy Level</span>
+                            <span id="empathy-value">80%</span>
+                        </div>
+                        <input type="range" class="slider" id="empathy" min="0" max="100" value="80" oninput="updateSlider('empathy')">
+                        <div style="display: flex; justify-content: space-between; font-size: 0.8rem; opacity: 0.7;">
+                            <span>Logical</span>
+                            <span>Balanced</span>
+                            <span>Emotional</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <div class="slider-container">
+                        <div class="slider-label">
+                            <span>Directness</span>
+                            <span id="directness-value">60%</span>
+                        </div>
+                        <input type="range" class="slider" id="directness" min="0" max="100" value="60" oninput="updateSlider('directness')">
+                        <div style="display: flex; justify-content: space-between; font-size: 0.8rem; opacity: 0.7;">
+                            <span>Gentle</span>
+                            <span>Balanced</span>
+                            <span>Direct</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="buttons">
+                <button class="btn btn-secondary" id="prev-btn" onclick="previousStep()" style="display: none;">Back</button>
+                <button class="btn btn-primary" id="next-btn" onclick="nextStep()">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 0;
+        let selectedPersona = null;
+        let selectedAvatar = '👤';
+        let companionData = {
+            name: '',
+            email: '',
+            persona: '',
+            companionName: '',
+            avatar: '👤',
+            voice: 'neutral',
+            personality: {
+                humor: 50,
+                empathy: 80,
+                directness: 60
+            }
+        };
+
+        function nextStep() {
+            if (currentStep < 3) {
+                // Validate current step
+                if (!validateCurrentStep()) {
+                    return;
+                }
+                
+                // Update step indicator
+                document.querySelector(`[data-step="${currentStep}"]`).classList.remove('active');
+                document.querySelector(`[data-step="${currentStep}"]`).classList.add('completed');
+                currentStep++;
+                document.querySelector(`[data-step="${currentStep}"]`).classList.add('active');
+                
+                // Update content
+                document.querySelectorAll('.step-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                document.getElementById(`step-${currentStep}`).classList.add('active');
+                
+                // Update buttons
+                updateButtons();
+            } else {
+                completeOnboarding();
+            }
+        }
+
+        function previousStep() {
+            if (currentStep > 0) {
+                // Update step indicator
+                document.querySelector(`[data-step="${currentStep}"]`).classList.remove('active');
+                currentStep--;
+                document.querySelector(`[data-step="${currentStep}"]`).classList.add('active');
+                
+                // Update content
+                document.querySelectorAll('.step-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                document.getElementById(`step-${currentStep}`).classList.add('active');
+                
+                // Update buttons
+                updateButtons();
+            }
+        }
+
+        function updateButtons() {
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            
+            prevBtn.style.display = currentStep > 0 ? 'block' : 'none';
+            
+            if (currentStep === 3) {
+                nextBtn.textContent = 'Complete Setup';
+            } else {
+                nextBtn.textContent = 'Next';
+            }
+        }
+
+        function validateCurrentStep() {
+            switch (currentStep) {
+                case 0:
+                    const email = document.getElementById('email').value;
+                    const name = document.getElementById('name').value;
+                    const guestMode = document.getElementById('guest-mode').checked;
+                    
+                    if (!guestMode && (!email || !name)) {
+                        alert('Please fill in all required fields or select guest mode.');
+                        return false;
+                    }
+                    
+                    companionData.email = email;
+                    companionData.name = name || 'Guest User';
+                    break;
+                    
+                case 1:
+                    if (!selectedPersona) {
+                        alert('Please select a companion persona.');
+                        return false;
+                    }
+                    companionData.persona = selectedPersona;
+                    break;
+                    
+                case 2:
+                    const companionName = document.getElementById('companion-name').value;
+                    const voice = document.getElementById('voice-type').value;
+                    
+                    companionData.companionName = companionName || getDefaultName();
+                    companionData.avatar = selectedAvatar;
+                    companionData.voice = voice;
+                    break;
+                    
+                case 3:
+                    companionData.personality.humor = parseInt(document.getElementById('humor').value);
+                    companionData.personality.empathy = parseInt(document.getElementById('empathy').value);
+                    companionData.personality.directness = parseInt(document.getElementById('directness').value);
+                    break;
+            }
+            return true;
+        }
+
+        function selectPersona(persona) {
+            selectedPersona = persona;
+            document.querySelectorAll('.persona-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            document.querySelector(`[data-persona="${persona}"]`).classList.add('selected');
+        }
+
+        function selectAvatar(avatar) {
+            selectedAvatar = avatar;
+            document.querySelectorAll('.avatar-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            document.querySelector(`[data-avatar="${avatar}"]`).classList.add('selected');
+        }
+
+        function updateSlider(type) {
+            const value = document.getElementById(type).value;
+            document.getElementById(`${type}-value`).textContent = value + '%';
+        }
+
+        function getDefaultName() {
+            const names = {
+                'friend': 'Alex',
+                'coach': 'Maya',
+                'mentor': 'Sam',
+                'romantic': 'Riley',
+                'therapist': 'Dr. Chen'
+            };
+            return names[selectedPersona] || 'Companion';
+        }
+
+        function socialLogin(provider) {
+            alert(`Logging in with ${provider}...\n\nIn the full app, this would:\n• Authenticate with ${provider}\n• Create your account\n• Proceed to persona selection\n\nFor now, you can continue with email or guest mode.`);
+        }
+
+        function completeOnboarding() {
+            // Save companion data to localStorage
+            localStorage.setItem('companionData', JSON.stringify(companionData));
+            
+            // Navigate directly to chat
+            window.location.href = 'chat.html';
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            updateButtons();
+        });
+    </script>
+</body>
+</html>
